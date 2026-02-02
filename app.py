@@ -2,17 +2,11 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 
-# ---------------------------------
-# APP CONFIG
-# ---------------------------------
 st.set_page_config(page_title="LOG Analyzer", layout="wide")
 st.title("🛡️ LOG Analyzer Dashboard")
 
 ROWS = 500
 
-# ---------------------------------
-# DATA GENERATION FUNCTIONS
-# ---------------------------------
 def user_logins():
     return pd.DataFrame({
         "user_id": np.random.randint(1000, 2000, ROWS),
@@ -58,9 +52,6 @@ def service_usage():
         "status": np.random.choice(["OK", "ERROR"], ROWS)
     })
 
-# ---------------------------------
-# SIDEBAR CONTROLS
-# ---------------------------------
 st.sidebar.header("Controls")
 
 log_type = st.sidebar.selectbox(
@@ -74,13 +65,8 @@ log_type = st.sidebar.selectbox(
     ]
 )
 
-generate = st.sidebar.button("Generate Logs")
-
-# ---------------------------------
-# DATA SELECTION
-# ---------------------------------
-if not generate:
-    st.info("Click **Generate Logs** from the sidebar to begin.")
+if not st.sidebar.button("Generate Logs"):
+    st.info("Click **Generate Logs** to start")
     st.stop()
 
 if log_type == "User Login Count":
@@ -94,32 +80,16 @@ elif log_type == "DOS / Blank Requests":
 else:
     df = service_usage()
 
-# ---------------------------------
-# DISPLAY DATA
-# ---------------------------------
-st.subheader(f"📄 {log_type}")
+st.subheader(log_type)
 st.dataframe(df, use_container_width=True)
 
-# ---------------------------------
-# METRICS
-# ---------------------------------
-st.subheader("📊 Quick Metrics")
-
 col1, col2, col3 = st.columns(3)
-col1.metric("Total Records", len(df))
+col1.metric("Total Rows", len(df))
 col2.metric("Unique IDs", df.iloc[:, 0].nunique())
-col3.metric("Total Columns", df.shape[1])
+col3.metric("Columns", df.shape[1])
 
-# ---------------------------------
-# BASIC ANALYSIS
-# ---------------------------------
-st.subheader("📈 Basic Analysis")
-
-st.write("🔹 Descriptive Statistics")
+st.subheader("Basic Analysis")
 st.write(df.describe(include="all"))
-
-st.write("🔹 Null Values Per Column")
+st.write("Null Values")
 st.write(df.isnull().sum())
 
-st.write("🔹 Top 10 Values (First Column)")
-st.write(df.iloc[:, 0].value_counts().head(10))
